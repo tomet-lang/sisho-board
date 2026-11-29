@@ -5,43 +5,24 @@ use ratatui::{
     layout::Rect,
     style::{Modifier, Style},
     text::{Line, Span},
-    widgets::{Paragraph, Wrap},
 };
 use sisho_board_core::model::{Model, PendingTrustPrompt};
 use sisho_board_core::trust::TrustState;
-use sisho_tui::{ModalFrame, Theme};
+use sisho_tui::{ConfirmModal, KeyHint, Theme};
 
 fn draw_confirm_modal<'a>(
     f: &mut Frame,
     area: Rect,
     title: &str,
     body_lines: Vec<Line<'a>>,
-    actions: &[(&str, &str)],
+    actions: &[KeyHint<'_>],
     theme: &Theme,
 ) {
-    let inner = ModalFrame::new(title, 66, 58).render(f, area, theme);
-    if inner.width == 0 || inner.height == 0 {
-        return;
-    }
-
-    let mut lines = body_lines;
-    if !lines.is_empty() && !actions.is_empty() {
-        lines.push(Line::from(""));
-    }
-    for (key, label) in actions {
-        lines.push(Line::from(vec![
-            Span::styled(
-                format!("[{key}] "),
-                Style::default()
-                    .fg(theme.primary)
-                    .add_modifier(Modifier::BOLD),
-            ),
-            Span::raw(*label),
-        ]));
-    }
-
-    let paragraph = Paragraph::new(lines).wrap(Wrap { trim: true });
-    f.render_widget(paragraph, inner);
+    ConfirmModal::new(title)
+        .body(body_lines)
+        .actions(actions)
+        .border_color(theme.warning)
+        .render(f, area, theme);
 }
 
 pub(super) fn draw_trust_confirm_modal(
@@ -83,10 +64,10 @@ pub(super) fn draw_trust_confirm_modal(
     ];
 
     let actions = [
-        ("y", "Allow (execute)"),
-        ("d", "Deny (block)"),
-        ("u", "Untrusted"),
-        ("n/Esc", "Cancel"),
+        KeyHint::new("y", "Allow (execute)"),
+        KeyHint::new("d", "Deny (block)"),
+        KeyHint::new("u", "Untrusted"),
+        KeyHint::new("n/Esc", "Cancel"),
     ];
 
     draw_confirm_modal(
@@ -114,7 +95,10 @@ pub(super) fn draw_fix_confirm_modal(f: &mut Frame, area: Rect, model: &Model, t
         ]),
     ];
 
-    let actions = [("y", "Yes, apply fixes"), ("n/Esc", "Cancel")];
+    let actions = [
+        KeyHint::new("y", "Yes, apply fixes"),
+        KeyHint::new("n/Esc", "Cancel"),
+    ];
 
     draw_confirm_modal(
         f,
@@ -132,7 +116,10 @@ pub(super) fn draw_quit_confirm_modal(f: &mut Frame, area: Rect, theme: &Theme) 
         Style::default().add_modifier(Modifier::BOLD),
     ))];
 
-    let actions = [("y/Enter", "Yes, quit"), ("n/Esc", "Cancel")];
+    let actions = [
+        KeyHint::new("y/Enter", "Yes, quit"),
+        KeyHint::new("n/Esc", "Cancel"),
+    ];
 
     draw_confirm_modal(f, area, " Confirm Quit ", body_lines, &actions, theme);
 }

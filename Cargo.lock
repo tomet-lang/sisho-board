@@ -690,7 +690,7 @@ dependencies = [
 [[package]]
 name = "sisho-sdk"
 version = "0.1.0"
-source = "git+https://github.com/tomet-lang/sisho.git#58f9fd6f08a14af5cab9c04cc550b02b0a8a390b"
+source = "git+https://github.com/tomet-lang/sisho.git#bae32d9cd94bc45982fdd2144105ead29a314bda"
 dependencies = [
  "jobserver-gate",
  "serde",
@@ -700,7 +700,7 @@ dependencies = [
 [[package]]
 name = "sisho-tui"
 version = "0.1.0"
-source = "git+https://github.com/tomet-lang/sisho.git#58f9fd6f08a14af5cab9c04cc550b02b0a8a390b"
+source = "git+https://github.com/tomet-lang/sisho.git#bae32d9cd94bc45982fdd2144105ead29a314bda"
 dependencies = [
  "ratatui",
 ]

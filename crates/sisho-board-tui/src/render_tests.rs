@@ -342,8 +342,7 @@ fn renders_confirm_quit_modal() {
     let view = terminal.backend().to_string();
     assert!(view.contains("Confirm Quit"), "{view}");
     assert!(view.contains("Quit sisho-board?"), "{view}");
-    assert!(view.contains("[y/Enter] Yes, quit"), "{view}");
-    assert!(view.contains("[n/Esc] Cancel"), "{view}");
+    assert!(view.contains("[y/Enter] Yes, quit · [n/Esc] Cancel"), "{view}");
 }
 
 #[test]
