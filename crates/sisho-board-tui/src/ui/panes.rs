@@ -5,7 +5,7 @@ use ratatui::{
     layout::Rect,
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{List, ListItem, Paragraph, Wrap},
+    widgets::{ListItem, Paragraph, Wrap},
 };
 use sisho_board_core::config::PaneId;
 use sisho_board_core::model::{FocusedPane, Model, PreviewSource, StepSlot};
@@ -15,7 +15,7 @@ use sisho_board_run::Status;
 use sisho_board_sdk::{BoardGauge, BoardItem, BoardPane, BoardStatus};
 use sisho_tui::Theme;
 
-use super::{board_pane_block, cursor_style, spinner};
+use super::{board_pane_block, cursor_style, render_scrollable_list, spinner};
 
 fn board_status_icon(status: BoardStatus, theme: &Theme) -> (&'static str, Style) {
     match status {
@@ -78,6 +78,8 @@ pub(super) fn draw_tools_and_extensions(f: &mut Frame, area: Rect, model: &Model
             .fg(theme.warning),
     )])));
 
+    let mut selected_range = None;
+
     if model.extensions.is_empty() {
         items.push(ListItem::new(Line::from(vec![Span::styled(
             "  (none found on PATH)",
@@ -85,6 +87,7 @@ pub(super) fn draw_tools_and_extensions(f: &mut Frame, area: Rect, model: &Model
         )])));
     } else {
         for (idx, ext) in model.extensions.iter().enumerate() {
+            let start_item = items.len();
             let is_selected = is_focused && idx == model.selected_extension;
             let cursor = if is_selected { "> " } else { "  " };
 
@@ -154,16 +157,24 @@ pub(super) fn draw_tools_and_extensions(f: &mut Frame, area: Rect, model: &Model
                     Style::default().fg(theme.muted),
                 ),
             ])));
+            if idx == model.selected_extension {
+                selected_range = Some((start_item, items.len()));
+            }
         }
     }
 
-    let list = List::new(items).block(board_pane_block(
-        " Tools & Extensions ",
-        is_focused,
-        model.pane_active,
-        theme,
-    ));
-    f.render_widget(list, area);
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        board_pane_block(
+            " Tools & Extensions ",
+            is_focused,
+            model.pane_active,
+            theme,
+        ),
+        selected_range,
+    );
 }
 
 pub(super) fn draw_broken_links(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
@@ -246,13 +257,19 @@ pub(super) fn draw_broken_links(f: &mut Frame, area: Rect, model: &Model, theme:
         format!(" Broken Links ({}) ", broken.len())
     };
 
-    let list = List::new(items).block(board_pane_block(title, is_focused, model.pane_active, theme));
-    f.render_widget(list, area);
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        board_pane_block(title, is_focused, model.pane_active, theme),
+        None,
+    );
 }
 
 pub(super) fn draw_health(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
     let is_focused = model.focused_pane == FocusedPane::Health;
     let mut items = Vec::new();
+    let mut selected_range = None;
 
     if let Some(report) = &model.health_report {
         let bar = format_gauge_bar(report.overall_percent, 10);
@@ -273,6 +290,7 @@ pub(super) fn draw_health(f: &mut Frame, area: Rect, model: &Model, theme: &Them
         ])));
 
         for (idx, pillar) in report.pillars().into_iter().enumerate() {
+            let start_item = items.len();
             let is_selected = is_focused && idx == model.selected_health_pillar;
             let cursor = if is_selected { "> " } else { "  " };
             let (status_icon, status_style) = board_status_icon(pillar.status, theme);
@@ -291,6 +309,9 @@ pub(super) fn draw_health(f: &mut Frame, area: Rect, model: &Model, theme: &Them
                 Span::raw(": "),
                 Span::styled(&pillar.value_summary, Style::default().fg(Color::White)),
             ])));
+            if idx == model.selected_health_pillar {
+                selected_range = Some((start_item, items.len()));
+            }
         }
     } else {
         let spin = spinner(model.tick);
@@ -309,8 +330,13 @@ pub(super) fn draw_health(f: &mut Frame, area: Rect, model: &Model, theme: &Them
         " Vault Readiness & Health "
     };
 
-    let list = List::new(items).block(board_pane_block(title, is_focused, model.pane_active, theme));
-    f.render_widget(list, area);
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        board_pane_block(title, is_focused, model.pane_active, theme),
+        selected_range,
+    );
 }
 
 fn format_gauge_bar(percent: u8, width: usize) -> String {
@@ -375,6 +401,7 @@ pub(super) fn draw_extension_panes(f: &mut Frame, area: Rect, model: &Model, the
     let panes = model.active_extension_panes();
     let mut items = Vec::new();
     let mut flat_idx = 0usize;
+    let mut selected_range = None;
 
     if panes.is_empty() {
         items.push(ListItem::new(Span::styled(
@@ -397,8 +424,12 @@ pub(super) fn draw_extension_panes(f: &mut Frame, area: Rect, model: &Model, the
             }
 
             for item in &pane.items {
+                let start_item = items.len();
                 let is_selected = is_focused && flat_idx == model.selected_ext_item;
                 push_board_item(&mut items, item, is_selected, theme);
+                if flat_idx == model.selected_ext_item {
+                    selected_range = Some((start_item, items.len()));
+                }
                 flat_idx += 1;
             }
         }
@@ -410,8 +441,13 @@ pub(super) fn draw_extension_panes(f: &mut Frame, area: Rect, model: &Model, the
         " Extension Panes ".to_string()
     };
 
-    let list = List::new(items).block(board_pane_block(title, is_focused, model.pane_active, theme));
-    f.render_widget(list, area);
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        board_pane_block(title, is_focused, model.pane_active, theme),
+        selected_range,
+    );
 }
 
 pub(super) fn draw_standalone_extension_pane(
@@ -423,6 +459,7 @@ pub(super) fn draw_standalone_extension_pane(
 ) {
     let is_focused = matches!(&model.focused_pane, PaneId::Extension(w) if w == word);
     let ext = model.extensions.iter().find(|e| e.word == word);
+    let mut selected_range = None;
 
     let (title, items) = match ext {
         None => (
@@ -486,8 +523,12 @@ pub(super) fn draw_standalone_extension_pane(
                 }
                 let selected_idx = model.selected_standalone_ext_item_index(word);
                 for (idx, item) in pane.items.iter().enumerate() {
+                    let start_item = rows.len();
                     let is_selected = is_focused && idx == selected_idx;
                     push_board_item(&mut rows, item, is_selected, theme);
+                    if idx == selected_idx {
+                        selected_range = Some((start_item, rows.len()));
+                    }
                 }
                 if rows.is_empty() {
                     rows.push(ListItem::new(Span::styled(
@@ -508,13 +549,19 @@ pub(super) fn draw_standalone_extension_pane(
         }
     };
 
-    let list = List::new(items).block(board_pane_block(title, is_focused, model.pane_active, theme));
-    f.render_widget(list, area);
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        board_pane_block(title, is_focused, model.pane_active, theme),
+        selected_range,
+    );
 }
 
 pub(super) fn draw_checks(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
     let is_focused = model.focused_pane == FocusedPane::Checks;
     let mut items = Vec::new();
+    let mut selected_range = None;
 
     if model.check_slots.is_empty() {
         if model.is_checking {
@@ -540,6 +587,7 @@ pub(super) fn draw_checks(f: &mut Frame, area: Rect, model: &Model, theme: &Them
         }
     } else {
         for (i, slot) in model.check_slots.iter().enumerate() {
+            let start_item = items.len();
             let is_selected = is_focused && i == model.selected_step;
             let cursor = if is_selected { "> " } else { "  " };
 
@@ -594,6 +642,9 @@ pub(super) fn draw_checks(f: &mut Frame, area: Rect, model: &Model, theme: &Them
             };
 
             items.push(ListItem::new(line));
+            if i == model.selected_step {
+                selected_range = Some((start_item, items.len()));
+            }
         }
     }
 
@@ -605,8 +656,13 @@ pub(super) fn draw_checks(f: &mut Frame, area: Rect, model: &Model, theme: &Them
         " Integrity & Checks "
     };
 
-    let list = List::new(items).block(board_pane_block(title, is_focused, model.pane_active, theme));
-    f.render_widget(list, area);
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        board_pane_block(title, is_focused, model.pane_active, theme),
+        selected_range,
+    );
 }
 
 pub(super) fn draw_output_preview(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {

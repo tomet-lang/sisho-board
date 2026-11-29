@@ -1007,3 +1007,123 @@ fn spatial_2d_pane_navigation_and_enter_exit_pane() {
     model.enter_pane();
     assert!(!model.pane_active);
 }
+
+#[test]
+fn switch_manifest_includes_only_tui_launchable_allowed_extensions() {
+    let mut model = create_test_model();
+
+    let mut board_ext = ExtensionItem::new("board", PathBuf::from("/bin/sisho-board"), true, None);
+    board_ext.trust = TrustState::Allowed;
+    board_ext.info = Some(make_info("board", "Board itself", true));
+
+    let mut inactive_tui =
+        ExtensionItem::new("shadowed", PathBuf::from("/alt/sisho-shadowed"), false, None);
+    inactive_tui.trust = TrustState::Allowed;
+    inactive_tui.info = Some(make_info("shadowed", "Shadowed TUI", true));
+
+    let mut denied_ext = ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
+    denied_ext.trust = TrustState::Denied;
+    denied_ext.info = Some(make_info("denied", "Denied TUI", true));
+
+    let mut untrusted_ext =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    untrusted_ext.info = Some(make_info("history", "Untrusted TUI", true));
+
+    let mut allowed_cli_only =
+        ExtensionItem::new("audit", PathBuf::from("/bin/sisho-audit"), true, None);
+    allowed_cli_only.trust = TrustState::Allowed;
+    allowed_cli_only.info = Some(make_info("audit", "CLI audit", false));
+
+    let mut desk = ExtensionItem::new("desk", PathBuf::from("/bin/sisho-desk"), true, None);
+    desk.trust = TrustState::Allowed;
+    desk.info = Some(make_info("desk", "Interactive desk", true));
+
+    let mut notes = ExtensionItem::new("notes", PathBuf::from("/bin/sisho-notes"), true, None);
+    notes.trust = TrustState::Allowed;
+    notes.info = Some(ExtensionInfo::new("notes", "", "").with_capabilities(Capabilities::new().with_tui(true)));
+
+    model.extensions = vec![
+        board_ext,
+        inactive_tui,
+        denied_ext,
+        untrusted_ext,
+        allowed_cli_only,
+        desk,
+        notes,
+    ];
+
+    let manifest = model.switch_manifest("desk");
+    assert_eq!(manifest.current, "desk");
+    assert_eq!(
+        manifest.targets,
+        vec![
+            sisho_sdk::SwitchTarget {
+                word: "desk".to_string(),
+                version: Some("0.1.0".to_string()),
+                about: Some("Interactive desk".to_string()),
+            },
+            sisho_sdk::SwitchTarget {
+                word: "notes".to_string(),
+                version: None,
+                about: None,
+            },
+        ]
+    );
+}
+
+#[test]
+fn launchable_extension_respects_trust_and_capability_boundaries() {
+    let mut model = create_test_model();
+
+    let mut board_ext = ExtensionItem::new("board", PathBuf::from("/bin/sisho-board"), true, None);
+    board_ext.trust = TrustState::Allowed;
+    board_ext.info = Some(make_info("board", "Board itself", true));
+
+    let mut inactive_tui =
+        ExtensionItem::new("shadowed", PathBuf::from("/alt/sisho-shadowed"), false, None);
+    inactive_tui.trust = TrustState::Allowed;
+    inactive_tui.info = Some(make_info("shadowed", "Shadowed TUI", true));
+
+    let mut denied_ext = ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
+    denied_ext.trust = TrustState::Denied;
+    denied_ext.info = Some(make_info("denied", "Denied TUI", true));
+
+    let mut untrusted_ext =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    untrusted_ext.info = Some(make_info("history", "Untrusted TUI", true));
+
+    let mut allowed_cli_only =
+        ExtensionItem::new("audit", PathBuf::from("/bin/sisho-audit"), true, None);
+    allowed_cli_only.trust = TrustState::Allowed;
+    allowed_cli_only.info = Some(make_info("audit", "CLI audit", false));
+
+    let mut allowed_no_info =
+        ExtensionItem::new("legacy", PathBuf::from("/bin/sisho-legacy"), true, None);
+    allowed_no_info.trust = TrustState::Allowed;
+
+    let mut desk = ExtensionItem::new("desk", PathBuf::from("/bin/sisho-desk"), true, None);
+    desk.trust = TrustState::Allowed;
+    desk.info = Some(make_info("desk", "Interactive desk", true));
+
+    model.extensions = vec![
+        board_ext,
+        inactive_tui,
+        denied_ext,
+        untrusted_ext,
+        allowed_cli_only,
+        allowed_no_info,
+        desk,
+    ];
+
+    assert!(model.launchable_extension("board").is_none());
+    assert!(model.launchable_extension("shadowed").is_none());
+    assert!(model.launchable_extension("denied").is_none());
+    assert!(model.launchable_extension("history").is_none());
+    assert!(model.launchable_extension("audit").is_none());
+    assert!(model.launchable_extension("legacy").is_none());
+    assert!(model.launchable_extension("missing").is_none());
+
+    let resolved = model.launchable_extension("desk").expect("desk should be launchable");
+    assert_eq!(resolved.word, "desk");
+    assert_eq!(resolved.path, PathBuf::from("/bin/sisho-desk"));
+}

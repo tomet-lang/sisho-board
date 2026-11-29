@@ -16,6 +16,11 @@ pub fn init_gate(client: Client) {
     let _ = GATE.set(JobServerGate::new(client));
 }
 
+/// Return the OS process identifier of the current process.
+pub fn current_pid() -> u32 {
+    std::process::id()
+}
+
 fn gate() -> &'static JobServerGate {
     GATE.get_or_init(|| {
         let limit = std::thread::available_parallelism()

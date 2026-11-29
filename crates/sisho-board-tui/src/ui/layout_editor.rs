@@ -5,14 +5,14 @@ use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{List, ListItem, Paragraph},
+    widgets::{ListItem, Paragraph},
 };
 use sisho_board_core::config::PaneSlot;
 use sisho_board_core::layout_editor::{EditorColumn, EditorConfirm};
 use sisho_board_core::model::Model;
 use sisho_tui::{ModalFrame, Theme};
 
-use super::cursor_style;
+use super::{cursor_style, render_scrollable_list};
 
 pub(super) fn draw_layout_editor_modal(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
     let inner = ModalFrame::new(" Board Layout Editor ", 90, 80).render(f, area, theme);
@@ -215,8 +215,20 @@ fn draw_editor_slot_column(
             .collect()
     };
 
-    let list = List::new(items).block(theme.pane_block(title, is_active));
-    f.render_widget(list, area);
+    let selected_range = if is_active && !slots.is_empty() {
+        let idx = selected.min(slots.len() - 1);
+        Some((idx, idx + 1))
+    } else {
+        None
+    };
+
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        theme.pane_block(title, is_active),
+        selected_range,
+    );
 }
 
 fn draw_editor_available_column(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
@@ -253,6 +265,18 @@ fn draw_editor_available_column(f: &mut Frame, area: Rect, model: &Model, theme:
             .collect()
     };
 
-    let list = List::new(items).block(theme.pane_block(" Available ", is_active));
-    f.render_widget(list, area);
+    let selected_range = if is_active && !available.is_empty() {
+        let idx = model.layout_editor.selected.min(available.len() - 1);
+        Some((idx, idx + 1))
+    } else {
+        None
+    };
+
+    render_scrollable_list(
+        f,
+        area,
+        items,
+        theme.pane_block(" Available ", is_active),
+        selected_range,
+    );
 }

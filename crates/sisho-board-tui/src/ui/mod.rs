@@ -9,7 +9,7 @@ use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, BorderType, Paragraph, Wrap},
+    widgets::{Block, BorderType, List, ListItem, ListState, Paragraph, Wrap},
 };
 use sisho_board_core::config::{BoardView, PaneId, PaneSlot};
 use sisho_board_core::layout_editor::{EditorColumn, EditorConfirm};
@@ -129,6 +129,25 @@ pub(super) fn cursor_style(is_selected: bool, theme: &Theme) -> Style {
     } else {
         Style::default()
     }
+}
+
+pub(super) fn render_scrollable_list<'a>(
+    f: &mut Frame,
+    area: Rect,
+    items: Vec<ListItem<'a>>,
+    block: Block<'a>,
+    selected_range: Option<(usize, usize)>,
+) {
+    let visible_height = block.inner(area).height as usize;
+    let scroll_y = match selected_range {
+        Some((start, end)) if visible_height > 0 && end > visible_height => {
+            (end - visible_height).min(start)
+        }
+        _ => 0,
+    };
+    let list = List::new(items).block(block);
+    let mut state = ListState::default().with_offset(scroll_y);
+    f.render_stateful_widget(list, area, &mut state);
 }
 
 pub(super) fn board_pane_block(

@@ -731,3 +731,92 @@ fn renders_active_pane_title_badge_and_active_footer_hints() {
     assert!(active_view.contains("[c] Check"), "{active_view}");
     assert!(active_view.contains("[q] Quit"), "{active_view}");
 }
+
+#[test]
+fn scrolls_pane_lists_to_keep_selected_item_visible() {
+    let backend = TestBackend::new(100, 14);
+    let mut terminal = Terminal::new(backend).unwrap();
+
+    // 1. Checks pane with many steps
+    let mut model = create_mock_model();
+    model.board_config.views = vec![BoardView {
+        name: "Checks".to_string(),
+        left_ratio: 50,
+        left: vec![PaneSlot::new(PaneId::Checks, 100)],
+        right: Vec::new(),
+    }];
+    model.check_slots = (0..12)
+        .map(|i| {
+            StepSlot::Done(Outcome {
+                name: format!("check-step-{i:02}"),
+                command_line: format!("cmd {i}"),
+                status: Status::Passed,
+                stdout: String::new(),
+                stderr: String::new(),
+                duration: std::time::Duration::from_millis(10),
+            })
+        })
+        .collect();
+    model.focused_pane = FocusedPane::Checks;
+    model.selected_step = 10;
+
+    terminal.draw(|f| ui::draw(f, &model)).unwrap();
+    let checks_view = terminal.backend().to_string();
+    assert!(checks_view.contains("check-step-10"), "{checks_view}");
+    assert!(!checks_view.contains("check-step-00"), "{checks_view}");
+
+    // 2. Health pane in split column (short pane height)
+    model.board_config.views = vec![BoardView {
+        name: "Health".to_string(),
+        left_ratio: 50,
+        left: vec![
+            PaneSlot::new(PaneId::Health, 50),
+            PaneSlot::new(PaneId::Checks, 50),
+        ],
+        right: Vec::new(),
+    }];
+    model.focused_pane = FocusedPane::Health;
+    model.selected_health_pillar = 5;
+
+    terminal.draw(|f| ui::draw(f, &model)).unwrap();
+    let health_view = terminal.backend().to_string();
+    assert!(
+        health_view.contains("Cleanliness & Freshness"),
+        "{health_view}"
+    );
+    assert!(
+        !health_view.contains("Overall Readiness"),
+        "{health_view}"
+    );
+
+    // 3. Extensions pane with multi-line entries
+    model.board_config.views = vec![BoardView {
+        name: "Tools".to_string(),
+        left_ratio: 50,
+        left: vec![PaneSlot::new(PaneId::Extensions, 100)],
+        right: Vec::new(),
+    }];
+    model.extensions = (0..6)
+        .map(|i| {
+            let mut ext = ExtensionItem::new(
+                format!("ext-{i:02}"),
+                PathBuf::from(format!("/usr/local/bin/sisho-ext-{i:02}")),
+                true,
+                None,
+            );
+            ext.trust = TrustState::Allowed;
+            ext
+        })
+        .collect();
+    model.focused_pane = FocusedPane::Extensions;
+    model.selected_extension = 5;
+
+    terminal.draw(|f| ui::draw(f, &model)).unwrap();
+    let ext_view = terminal.backend().to_string();
+    assert!(ext_view.contains("ext-05"), "{ext_view}");
+    assert!(
+        ext_view.contains("/usr/local/bin/sisho-ext-05"),
+        "{ext_view}"
+    );
+    assert!(!ext_view.contains("Core Tools:"), "{ext_view}");
+}

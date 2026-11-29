@@ -11,7 +11,9 @@ pub mod ui;
 #[cfg(test)]
 mod render_tests;
 
-use std::path::PathBuf;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
@@ -105,20 +107,8 @@ pub fn run_with_model(mut model: Model) -> anyhow::Result<()> {
                         if let Some(ext) = model.selected_launcher_extension() {
                             if ext.is_tui_launchable() {
                                 let word = ext.word.clone();
-                                let path = ext.path.clone();
-                                let envs = extension::extension_dir_envs(&word);
                                 model.close_launcher();
-                                screen.execute_handover(|| {
-                                    let _ = sisho_board_run::Step::new(&word, &path)
-                                        .current_dir(&model.dir)
-                                        .envs(envs)
-                                        .run_inherited();
-                                })?;
-                                model.refresh_tools();
-                                model.query_allowed_extensions();
-                                model.run_checks();
-                                model.run_check_links();
-                                model.run_health();
+                                launch_tui_extension_session(&mut screen, &mut model, word)?;
                             } else if ext.trust == TrustState::Untrusted {
                                 model.request_launcher_trust_prompt();
                             }
@@ -325,4 +315,73 @@ fn handle_layout_editor_key(model: &mut Model, key: KeyEvent) {
         KeyCode::Char('u') => model.undo_layout_edit(),
         _ => {}
     }
+}
+
+struct TempSwitchFile(PathBuf);
+
+impl TempSwitchFile {
+    fn new() -> Self {
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let pid = sisho_board_run::current_pid();
+        let path = std::env::temp_dir().join(format!("sisho-board-switch-{pid}-{seq}.txt"));
+        Self(path)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempSwitchFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+fn launch_tui_extension_session(
+    screen: &mut Screen,
+    model: &mut Model,
+    initial_word: String,
+) -> anyhow::Result<()> {
+    let mut next_word = Some(initial_word);
+
+    while let Some(word) = next_word {
+        let Some(ext) = model.launchable_extension(&word) else {
+            break;
+        };
+        let path = ext.path.clone();
+        let encoded_manifest = sisho_sdk::encode_manifest(&model.switch_manifest(&word))?;
+        let switch_out = TempSwitchFile::new();
+
+        let mut envs: Vec<(&'static str, OsString)> = extension::extension_dir_envs(&word)
+            .into_iter()
+            .map(|(k, v)| (k, v.into_os_string()))
+            .collect();
+        envs.push((
+            sisho_sdk::SWITCH_TARGETS_ENV,
+            OsString::from(encoded_manifest),
+        ));
+        envs.push((
+            sisho_sdk::SWITCH_OUT_ENV,
+            switch_out.path().as_os_str().to_os_string(),
+        ));
+
+        screen.execute_handover(|| {
+            let _ = sisho_board_run::Step::new(&word, &path)
+                .current_dir(&model.dir)
+                .envs(envs)
+                .run_inherited();
+        })?;
+
+        next_word = sisho_sdk::read_switch_choice(switch_out.path())
+            .filter(|next| next != &word && model.launchable_extension(next).is_some());
+    }
+
+    model.refresh_tools();
+    model.query_allowed_extensions();
+    model.run_checks();
+    model.run_check_links();
+    model.run_health();
+    Ok(())
 }

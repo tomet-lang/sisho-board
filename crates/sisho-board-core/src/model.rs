@@ -8,7 +8,7 @@ use sisho_board_health::health::{self, HealthReport, PillarMetric};
 use sisho_board_health::links::{self, BrokenLink, Report};
 use sisho_board_run::{Outcome, run_parallel_streaming};
 use sisho_board_sdk::{BoardItem, BoardPane};
-use sisho_sdk::ExtensionInfo;
+use sisho_sdk::{ExtensionInfo, SwitchManifest, SwitchTarget};
 
 use sisho_board_config::{
     BoardConfig, BoardView, DEFAULT_PANE_WEIGHT, MAX_LEFT_RATIO, MAX_PANE_WEIGHT,
@@ -1096,6 +1096,37 @@ impl Model {
         self.launcher_items()
             .get(self.launcher_selected)
             .map(|&(_, ext)| ext)
+    }
+
+    /// Return the extension matching `word` if it is active, allowed, and TUI-launchable.
+    pub fn launchable_extension(&self, word: &str) -> Option<&ExtensionItem> {
+        self.launcher_items()
+            .into_iter()
+            .map(|(_, ext)| ext)
+            .find(|ext| ext.word == word && ext.is_tui_launchable())
+    }
+
+    /// Build a [`SwitchManifest`] of all TUI-launchable allowed extensions for `current_word`.
+    pub fn switch_manifest(&self, current_word: &str) -> SwitchManifest {
+        let targets = self
+            .launcher_items()
+            .into_iter()
+            .filter_map(|(_, ext)| {
+                if !ext.is_tui_launchable() {
+                    return None;
+                }
+                let info = ext.info.as_ref();
+                Some(SwitchTarget {
+                    word: ext.word.clone(),
+                    version: info.map(|i| i.version.clone()).filter(|v| !v.is_empty()),
+                    about: info.map(|i| i.about.clone()).filter(|a| !a.is_empty()),
+                })
+            })
+            .collect();
+        SwitchManifest {
+            current: current_word.to_string(),
+            targets,
+        }
     }
 
     // -------------------------------------------------------------------------
