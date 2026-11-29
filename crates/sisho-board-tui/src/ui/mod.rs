@@ -1,5 +1,6 @@
 //! Ratatui rendering for `sisho-board` using the shared `sisho-tui` shell.
 
+mod confirm;
 mod launcher;
 mod layout_editor;
 mod panes;
@@ -41,6 +42,13 @@ pub fn draw(f: &mut Frame, model: &Model) {
         launcher::draw_launcher_modal(f, shell.body, model, &theme);
     } else if model.layout_editor.is_open {
         layout_editor::draw_layout_editor_modal(f, shell.body, model, &theme);
+    }
+    if let Some(prompt) = &model.pending_trust {
+        confirm::draw_trust_confirm_modal(f, shell.body, prompt, &theme);
+    } else if model.confirm_fix {
+        confirm::draw_fix_confirm_modal(f, shell.body, model, &theme);
+    } else if model.confirm_quit {
+        confirm::draw_quit_confirm_modal(f, shell.body, &theme);
     }
     draw_footer(f, shell.footer, model, &theme);
 }
@@ -203,6 +211,19 @@ fn draw_footer(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
             KeyHint::new("n/Esc", "Cancel"),
         ];
         let status = StatusLine::info("Apply fixes across the project? (writes files)");
+        FooterBar::new()
+            .hints(&hints)
+            .status(Some(status))
+            .render(f, area, theme);
+        return;
+    }
+
+    if model.confirm_quit {
+        let hints = [
+            KeyHint::new("y/Enter", "Yes, quit"),
+            KeyHint::new("n/Esc", "Cancel"),
+        ];
+        let status = StatusLine::info("Quit sisho-board?");
         FooterBar::new()
             .hints(&hints)
             .status(Some(status))

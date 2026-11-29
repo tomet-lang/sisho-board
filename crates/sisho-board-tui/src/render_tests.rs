@@ -144,6 +144,7 @@ fn create_mock_model() -> Model {
         pane_active: false,
         preview_source: PreviewSource::default(),
         confirm_fix: false,
+        confirm_quit: false,
         pending_trust: None,
         is_launcher_open: false,
         launcher_selected: 0,
@@ -292,6 +293,9 @@ fn renders_pending_trust_confirmation_prompt() {
     terminal.draw(|f| ui::draw(f, &model)).unwrap();
 
     let view = terminal.backend().to_string();
+    assert!(view.contains("Confirm Extension Trust"), "{view}");
+    assert!(view.contains("Extension: sisho-experimental"), "{view}");
+    assert!(view.contains("Current: Untrusted"), "{view}");
     assert!(
         view.contains("Trust for 'sisho-experimental' (/real/bin/sisho-experimental):"),
         "{view}"
@@ -300,6 +304,10 @@ fn renders_pending_trust_confirmation_prompt() {
         view.contains("[y] Allow (execute) · [d] Deny (block) · [u] Untrusted · [n/Esc] Cancel"),
         "{view}"
     );
+    assert!(view.contains("[y] Allow (execute)"), "{view}");
+    assert!(view.contains("[d] Deny (block)"), "{view}");
+    assert!(view.contains("[u] Untrusted"), "{view}");
+    assert!(view.contains("[n/Esc] Cancel"), "{view}");
 }
 
 #[test]
@@ -312,11 +320,29 @@ fn renders_confirm_fix_prompt() {
     terminal.draw(|f| ui::draw(f, &model)).unwrap();
 
     let view = terminal.backend().to_string();
+    assert!(view.contains("Confirm Apply Fixes"), "{view}");
+    assert!(view.contains("Directory: ."), "{view}");
     assert!(
         view.contains("Apply fixes across the project? (writes files)"),
         "{view}"
     );
     assert!(view.contains("[y] Yes, apply fixes"), "{view}");
+    assert!(view.contains("[n/Esc] Cancel"), "{view}");
+}
+
+#[test]
+fn renders_confirm_quit_modal() {
+    let backend = TestBackend::new(100, 30);
+    let mut terminal = Terminal::new(backend).unwrap();
+
+    let mut model = create_mock_model();
+    model.confirm_quit = true;
+    terminal.draw(|f| ui::draw(f, &model)).unwrap();
+
+    let view = terminal.backend().to_string();
+    assert!(view.contains("Confirm Quit"), "{view}");
+    assert!(view.contains("Quit sisho-board?"), "{view}");
+    assert!(view.contains("[y/Enter] Yes, quit"), "{view}");
     assert!(view.contains("[n/Esc] Cancel"), "{view}");
 }
 
@@ -414,12 +440,13 @@ fn renders_launcher_modal_with_tui_and_untrusted_extensions() {
         "{view}"
     );
 
-    // Trust confirmation prompt renders on top in the footer when triggered from the launcher.
+    // Trust confirmation prompt renders on top of the launcher and in the footer when triggered from the launcher.
     model.move_launcher_selection_down();
     model.request_launcher_trust_prompt();
     terminal.draw(|f| ui::draw(f, &model)).unwrap();
     let trust_view = terminal.backend().to_string();
     assert!(trust_view.contains("TUI Extensions"), "{trust_view}");
+    assert!(trust_view.contains("Confirm Extension Trust"), "{trust_view}");
     assert!(
         trust_view.contains("Trust for 'sisho-experimental'"),
         "{trust_view}"

@@ -181,6 +181,7 @@ pub struct Model {
     pub pane_active: bool,
     pub preview_source: PreviewSource,
     pub confirm_fix: bool,
+    pub confirm_quit: bool,
     pub pending_trust: Option<PendingTrustPrompt>,
     pub is_launcher_open: bool,
     pub launcher_selected: usize,
@@ -255,6 +256,7 @@ impl Model {
             pane_active: false,
             preview_source: PreviewSource::default(),
             confirm_fix: false,
+            confirm_quit: false,
             pending_trust: None,
             is_launcher_open: false,
             launcher_selected: 0,
@@ -342,6 +344,7 @@ impl Model {
             return;
         };
         self.confirm_fix = false;
+        self.confirm_quit = false;
         self.pending_trust = Some(PendingTrustPrompt {
             word: ext.word.clone(),
             canonical_path: ext.canonical_path.clone(),
@@ -1065,6 +1068,7 @@ impl Model {
     /// Open the global TUI extension launcher modal, clearing transient counter prompts.
     pub fn open_launcher(&mut self) {
         self.confirm_fix = false;
+        self.confirm_quit = false;
         self.pending_trust = None;
         self.close_layout_editor();
         self.is_launcher_open = true;
@@ -1194,6 +1198,7 @@ impl Model {
     /// Open the Layout Editor modal, clearing transient prompts from other modals.
     pub fn open_layout_editor(&mut self) {
         self.confirm_fix = false;
+        self.confirm_quit = false;
         self.pending_trust = None;
         self.is_launcher_open = false;
         self.pane_active = false;

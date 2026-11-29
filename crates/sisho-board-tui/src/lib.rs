@@ -89,6 +89,19 @@ pub fn run_with_model(mut model: Model) -> anyhow::Result<()> {
                 continue;
             }
 
+            if model.confirm_quit {
+                match key.code {
+                    KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                        break;
+                    }
+                    KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
+                        model.confirm_quit = false;
+                    }
+                    _ => {}
+                }
+                continue;
+            }
+
             if model.is_launcher_open {
                 match key.code {
                     KeyCode::Esc | KeyCode::Char('x') => {
@@ -168,7 +181,7 @@ pub fn run_with_model(mut model: Model) -> anyhow::Result<()> {
                 }
                 _ if !model.pane_active => match key.code {
                     KeyCode::Esc => {
-                        break;
+                        model.confirm_quit = true;
                     }
                     KeyCode::Up => {
                         model.move_pane_up();

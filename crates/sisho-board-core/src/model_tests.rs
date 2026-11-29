@@ -107,6 +107,7 @@ fn create_test_model() -> Model {
         pane_active: false,
         preview_source: PreviewSource::CheckStep,
         confirm_fix: false,
+        confirm_quit: false,
         pending_trust: None,
         is_launcher_open: false,
         launcher_selected: 0,
