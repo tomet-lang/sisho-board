@@ -507,8 +507,7 @@ fn measure_tomet_coverage(scan: &RepoScan) -> PillarMetric {
     if unmigrated_md.is_empty() {
         detail_lines.push(String::new());
         detail_lines.push(
-            "✓ All Markdown files are generated artifacts or migrated to Tomet (.tmt)."
-                .to_string(),
+            "✓ All Markdown files are generated artifacts or migrated to Tomet (.tmt).".to_string(),
         );
     } else {
         detail_lines.push(String::new());
@@ -638,7 +637,9 @@ fn measure_kind_coverage(scan: &RepoScan, stats_val: Option<&Value>) -> PillarMe
                     .unwrap_or("(untyped)");
                 let k_files = entry.get("files").and_then(Value::as_u64).unwrap_or(0);
                 let k_chars = entry.get("characters").and_then(Value::as_u64).unwrap_or(0);
-                detail_lines.push(format!("  - {kind_label}: {k_files} file(s), {k_chars} chars"));
+                detail_lines.push(format!(
+                    "  - {kind_label}: {k_files} file(s), {k_chars} chars"
+                ));
             }
         }
     }
@@ -784,8 +785,7 @@ fn measure_governance(_dir: &Path, scan: &RepoScan) -> PillarMetric {
         detail_lines.push(String::new());
         if scan.has_catasto_lock {
             passed += 1;
-            detail_lines
-                .push("✓ catasto.ctmt is paired with catasto.lock.".to_string());
+            detail_lines.push("✓ catasto.ctmt is paired with catasto.lock.".to_string());
         } else {
             detail_lines.push(
                 "✗ catasto.ctmt exists without catasto.lock (run `sisho catasto sync`)."
@@ -798,8 +798,7 @@ fn measure_governance(_dir: &Path, scan: &RepoScan) -> PillarMetric {
         detail_lines.push(String::new());
         if has_rust_api_guard {
             detail_lines.push(
-                "✓ Rust workspace has `twrit: rust-api` API doc extraction configured."
-                    .to_string(),
+                "✓ Rust workspace has `twrit: rust-api` API doc extraction configured.".to_string(),
             );
         } else {
             detail_lines.push(
@@ -912,7 +911,10 @@ fn measure_cleanliness(scan: &RepoScan, stats_val: Option<&Value>) -> PillarMetr
         detail_lines.push("✓ No @draft markers found in .tmt documents.".to_string());
     } else {
         detail_lines.push(String::new());
-        detail_lines.push(format!("Documents containing @draft ({}):", draft_files.len()));
+        detail_lines.push(format!(
+            "Documents containing @draft ({}):",
+            draft_files.len()
+        ));
         for path in draft_files {
             detail_lines.push(format!("  - {path}"));
         }
@@ -966,9 +968,8 @@ mod tests {
             .unwrap()
             .as_nanos();
         let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!(
-            "sisho-board-health-test-{nanos}-{seq}-{slug}",
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("sisho-board-health-test-{nanos}-{seq}-{slug}",));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -1112,7 +1113,10 @@ mod tests {
         assert_eq!(report.kind_coverage.percent, 66);
         assert_eq!(report.kind_coverage.status, BoardStatus::Fail);
         assert!(
-            report.kind_coverage.detail.contains("tmtroot/unfinished.tmt"),
+            report
+                .kind_coverage
+                .detail
+                .contains("tmtroot/unfinished.tmt"),
             "{}",
             report.kind_coverage.detail
         );

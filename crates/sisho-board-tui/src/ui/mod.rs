@@ -27,10 +27,15 @@ pub fn draw(f: &mut Frame, model: &Model) {
     let shell = ShellLayout::split(f.area());
 
     let active_idx = model.active_view_index();
-    let tabs = model.board_config.views.iter().enumerate().map(|(idx, view)| {
-        let key = VIEW_KEYS.get(idx).copied().unwrap_or("·");
-        TabItem::new(key, view.name.as_str(), idx == active_idx)
-    });
+    let tabs = model
+        .board_config
+        .views
+        .iter()
+        .enumerate()
+        .map(|(idx, view)| {
+            let key = VIEW_KEYS.get(idx).copied().unwrap_or("·");
+            TabItem::new(key, view.name.as_str(), idx == active_idx)
+        });
 
     HeaderBar::new("sisho-board")
         .context("Project Status")
@@ -93,13 +98,7 @@ fn draw_empty_view(f: &mut Frame, area: Rect, view: &BoardView, theme: &Theme) {
     f.render_widget(msg, area);
 }
 
-fn draw_pane_column(
-    f: &mut Frame,
-    area: Rect,
-    slots: &[PaneSlot],
-    model: &Model,
-    theme: &Theme,
-) {
+fn draw_pane_column(f: &mut Frame, area: Rect, slots: &[PaneSlot], model: &Model, theme: &Theme) {
     if slots.is_empty() || area.height == 0 || area.width == 0 {
         return;
     }
@@ -346,10 +345,7 @@ fn draw_footer(f: &mut Frame, area: Rect, model: &Model, theme: &Theme) {
                 }
                 active_hints.push(KeyHint::new("j/k", "Move"));
             }
-            PaneId::Checks
-            | PaneId::Health
-            | PaneId::ExtensionPanes
-            | PaneId::Extension(_) => {
+            PaneId::Checks | PaneId::Health | PaneId::ExtensionPanes | PaneId::Extension(_) => {
                 active_hints.push(KeyHint::new("j/k", "Move"));
             }
             PaneId::OutputPreview => {

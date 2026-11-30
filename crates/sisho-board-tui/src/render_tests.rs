@@ -342,7 +342,10 @@ fn renders_confirm_quit_modal() {
     let view = terminal.backend().to_string();
     assert!(view.contains("Confirm Quit"), "{view}");
     assert!(view.contains("Quit sisho-board?"), "{view}");
-    assert!(view.contains("[y/Enter] Yes, quit · [n/Esc] Cancel"), "{view}");
+    assert!(
+        view.contains("[y/Enter] Yes, quit · [n/Esc] Cancel"),
+        "{view}"
+    );
 }
 
 #[test]
@@ -445,7 +448,10 @@ fn renders_launcher_modal_with_tui_and_untrusted_extensions() {
     terminal.draw(|f| ui::draw(f, &model)).unwrap();
     let trust_view = terminal.backend().to_string();
     assert!(trust_view.contains("TUI Extensions"), "{trust_view}");
-    assert!(trust_view.contains("Confirm Extension Trust"), "{trust_view}");
+    assert!(
+        trust_view.contains("Confirm Extension Trust"),
+        "{trust_view}"
+    );
     assert!(
         trust_view.contains("Trust for 'sisho-experimental'"),
         "{trust_view}"
@@ -469,7 +475,10 @@ fn renders_launcher_modal_empty_state() {
 
     let view = terminal.backend().to_string();
     assert!(view.contains("TUI Extensions"), "{view}");
-    assert!(view.contains("No launchable TUI extensions found."), "{view}");
+    assert!(
+        view.contains("No launchable TUI extensions found."),
+        "{view}"
+    );
     assert!(view.contains("[Esc/x] Close"), "{view}");
 }
 
@@ -545,7 +554,8 @@ fn renders_standalone_extension_pane_and_fallback_states() {
     let mut terminal = Terminal::new(backend).unwrap();
 
     let mut model = create_mock_model();
-    let mut history = ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    let mut history =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
     history.trust = TrustState::Allowed;
     history.board_pane = Some(
         BoardPane::new("Recent Activity")
@@ -599,7 +609,8 @@ fn renders_layout_editor_modal_columns_ratio_weights_and_footer_hints() {
     let mut terminal = Terminal::new(backend).unwrap();
 
     let mut model = create_mock_model();
-    let mut history = ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    let mut history =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
     history.trust = TrustState::Allowed;
     history.board_pane = Some(BoardPane::new("History"));
     model.extensions.push(history);
@@ -637,7 +648,10 @@ fn renders_layout_editor_modal_columns_ratio_weights_and_footer_hints() {
         "{grabbed_view}"
     );
     assert!(grabbed_view.contains("[←↑↓→] Move Pane"), "{grabbed_view}");
-    assert!(grabbed_view.contains("[Space/Enter] Drop"), "{grabbed_view}");
+    assert!(
+        grabbed_view.contains("[Space/Enter] Drop"),
+        "{grabbed_view}"
+    );
     assert!(grabbed_view.contains("[Esc] Release"), "{grabbed_view}");
     assert!(
         grabbed_view.contains("Moving pane: use arrow keys to position, Space/Enter to drop."),
@@ -653,7 +667,10 @@ fn renders_layout_editor_modal_columns_ratio_weights_and_footer_hints() {
     let avail_view = terminal.backend().to_string();
     assert!(avail_view.contains("> Ext: history [ext]"), "{avail_view}");
     assert!(avail_view.contains("[←↑↓→] Cursor"), "{avail_view}");
-    assert!(avail_view.contains("[Space/Enter] Add & Grab"), "{avail_view}");
+    assert!(
+        avail_view.contains("[Space/Enter] Add & Grab"),
+        "{avail_view}"
+    );
     assert!(
         avail_view.contains("Layout Editor: Overview (Available)"),
         "{avail_view}"
@@ -674,7 +691,10 @@ fn renders_layout_editor_rename_input_and_confirm_banners() {
     model.layout_editor.rename_buffer = Some("Writing".to_string());
     terminal.draw(|f| ui::draw(f, &model)).unwrap();
     let rename_view = terminal.backend().to_string();
-    assert!(rename_view.contains("Rename view: Writing_"), "{rename_view}");
+    assert!(
+        rename_view.contains("Rename view: Writing_"),
+        "{rename_view}"
+    );
     assert!(rename_view.contains("[Type] Name"), "{rename_view}");
     assert!(rename_view.contains("[Enter] Save"), "{rename_view}");
     assert!(
@@ -810,10 +830,7 @@ fn scrolls_pane_lists_to_keep_selected_item_visible() {
         health_view.contains("Cleanliness & Freshness"),
         "{health_view}"
     );
-    assert!(
-        !health_view.contains("Overall Readiness"),
-        "{health_view}"
-    );
+    assert!(!health_view.contains("Overall Readiness"), "{health_view}");
 
     // 3. Extensions pane with multi-line entries
     model.board_config.views = vec![BoardView {

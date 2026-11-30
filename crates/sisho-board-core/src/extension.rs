@@ -31,7 +31,16 @@ pub fn is_valid_word(word: &str) -> bool {
 fn is_builtin_or_self(word: &str) -> bool {
     matches!(
         word,
-        "check" | "fix" | "convert" | "serve" | "spec" | "tomet" | "twrit" | "catasto" | "tandr" | "shelf"
+        "check"
+            | "fix"
+            | "convert"
+            | "serve"
+            | "spec"
+            | "tomet"
+            | "twrit"
+            | "catasto"
+            | "tandr"
+            | "shelf"
     )
 }
 
@@ -115,7 +124,9 @@ pub fn scan_in(dirs: impl IntoIterator<Item = PathBuf>) -> Vec<ExtensionItem> {
             order += 1;
             let is_builtin = is_builtin_or_self(word);
             let (is_active, note) = if is_builtin {
-                first_seen.entry(word.to_string()).or_insert_with(|| path.clone());
+                first_seen
+                    .entry(word.to_string())
+                    .or_insert_with(|| path.clone());
                 (false, Some("shadowed by builtin".to_string()))
             } else if first_seen.contains_key(word) {
                 // Skip duplicate PATH entries in the default board view
@@ -185,7 +196,10 @@ where
     let mut envs = Vec::with_capacity(2);
     if let Some(xdg) = lookup("XDG_CONFIG_HOME").filter(|s| !s.to_string_lossy().trim().is_empty())
     {
-        envs.push(("SISHO_CONFIG_DIR", PathBuf::from(xdg).join("sisho").join(word)));
+        envs.push((
+            "SISHO_CONFIG_DIR",
+            PathBuf::from(xdg).join("sisho").join(word),
+        ));
     } else if let Some(home) = lookup("HOME").filter(|s| !s.to_string_lossy().trim().is_empty()) {
         envs.push((
             "SISHO_CONFIG_DIR",
@@ -194,7 +208,10 @@ where
     }
 
     if let Some(xdg) = lookup("XDG_DATA_HOME").filter(|s| !s.to_string_lossy().trim().is_empty()) {
-        envs.push(("SISHO_DATA_DIR", PathBuf::from(xdg).join("sisho").join(word)));
+        envs.push((
+            "SISHO_DATA_DIR",
+            PathBuf::from(xdg).join("sisho").join(word),
+        ));
     } else if let Some(home) = lookup("HOME").filter(|s| !s.to_string_lossy().trim().is_empty()) {
         envs.push((
             "SISHO_DATA_DIR",

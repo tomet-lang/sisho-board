@@ -129,9 +129,7 @@ pub(super) fn draw_launcher_modal(f: &mut Frame, area: Rect, model: &Model, them
 
     let visible_height = inner.height as usize;
     let scroll_y = match selected_range {
-        Some((start, end)) if end > visible_height => {
-            (end - visible_height).min(start)
-        }
+        Some((start, end)) if end > visible_height => (end - visible_height).min(start),
         _ => 0,
     };
 

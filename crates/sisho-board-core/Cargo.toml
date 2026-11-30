@@ -4,8 +4,8 @@ version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
 license.workspace      = true
-description       = "Core board state machine, extension trust delegation, and UI configuration for sisho-board."
-publish           = false
+description            = "Core board state machine, extension trust delegation, and UI configuration for sisho-board."
+publish                = false
 
 [dependencies]
 sisho-board-config = { workspace = true }

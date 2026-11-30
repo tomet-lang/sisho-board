@@ -167,12 +167,7 @@ pub(super) fn draw_tools_and_extensions(f: &mut Frame, area: Rect, model: &Model
         f,
         area,
         items,
-        board_pane_block(
-            " Tools & Extensions ",
-            is_focused,
-            model.pane_active,
-            theme,
-        ),
+        board_pane_block(" Tools & Extensions ", is_focused, model.pane_active, theme),
         selected_range,
     );
 }
@@ -779,7 +774,12 @@ pub(super) fn draw_output_preview(f: &mut Frame, area: Rect, model: &Model, them
 
     let paragraph = Paragraph::new(content)
         .scroll((scroll_y as u16, 0))
-        .block(board_pane_block(title, is_focused, model.pane_active, theme))
+        .block(board_pane_block(
+            title,
+            is_focused,
+            model.pane_active,
+            theme,
+        ))
         .wrap(Wrap { trim: true });
 
     f.render_widget(paragraph, area);

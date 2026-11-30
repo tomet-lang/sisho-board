@@ -70,11 +70,7 @@ fn draw_layout_editor_header(f: &mut Frame, area: Rect, model: &Model, theme: &T
     let bar_width = 16usize;
     let left_cells = ((left_ratio as usize) * bar_width + 50) / 100;
     let right_cells = bar_width.saturating_sub(left_cells);
-    let split_bar = format!(
-        "[{}{}]",
-        "█".repeat(left_cells),
-        "░".repeat(right_cells)
-    );
+    let split_bar = format!("[{}{}]", "█".repeat(left_cells), "░".repeat(right_cells));
 
     let line1 = Line::from(vec![
         Span::styled(

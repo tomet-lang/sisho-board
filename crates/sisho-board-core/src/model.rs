@@ -10,14 +10,14 @@ use sisho_board_run::{Outcome, run_parallel_streaming};
 use sisho_board_sdk::{BoardItem, BoardPane};
 use sisho_sdk::{ExtensionInfo, SwitchManifest, SwitchTarget};
 
-use sisho_board_config::{
-    BoardConfig, BoardView, DEFAULT_PANE_WEIGHT, MAX_LEFT_RATIO, MAX_PANE_WEIGHT,
-    MIN_EDITOR_PANE_WEIGHT, MIN_LEFT_RATIO, PaneId, PaneSlot, resolve_config_path,
-};
 use crate::extension::{query_board_pane, query_info};
 use crate::layout_editor::{EditorColumn, EditorConfirm, LayoutEditorState};
 use crate::tools::{Tool, Verdict, check_steps, fix_steps};
 use crate::trust::{TrustState, default_sisho_program, set_extension_trust};
+use sisho_board_config::{
+    BoardConfig, BoardView, DEFAULT_PANE_WEIGHT, MAX_LEFT_RATIO, MAX_PANE_WEIGHT,
+    MIN_EDITOR_PANE_WEIGHT, MIN_LEFT_RATIO, PaneId, PaneSlot, resolve_config_path,
+};
 
 /// An extension discovered on `PATH` and presented on the Board.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -374,7 +374,8 @@ impl Model {
             return;
         };
 
-        if let Err(err) = set_extension_trust(&self.sisho_program, &prompt.canonical_path, new_state)
+        if let Err(err) =
+            set_extension_trust(&self.sisho_program, &prompt.canonical_path, new_state)
         {
             self.message = Some(format!(
                 "Failed to update trust for sisho-{}: {err}",
@@ -422,7 +423,8 @@ impl Model {
                     self.selected_ext_item = total_items.saturating_sub(1);
                 }
                 self.selected_standalone_ext_items.remove(&prompt.word);
-                if (!self.has_extension_panes() && self.preview_source == PreviewSource::ExtensionItem)
+                if (!self.has_extension_panes()
+                    && self.preview_source == PreviewSource::ExtensionItem)
                     || matches!(&self.preview_source, PreviewSource::StandaloneExtensionItem(w) if w == &prompt.word)
                 {
                     self.preview_source = PreviewSource::CheckStep;
@@ -598,11 +600,7 @@ impl Model {
                         if ext.trust == TrustState::Allowed {
                             ext.info = info;
                             ext.board_pane = board_pane;
-                            let count = ext
-                                .board_pane
-                                .as_ref()
-                                .map(|p| p.items.len())
-                                .unwrap_or(0);
+                            let count = ext.board_pane.as_ref().map(|p| p.items.len()).unwrap_or(0);
                             if let Some(sel) = self.selected_standalone_ext_items.get_mut(&word) {
                                 if count == 0 {
                                     *sel = 0;
@@ -702,9 +700,15 @@ impl Model {
                     Some("Scanning vault readiness and health...".to_string())
                 }
             }
-            PreviewSource::ExtensionItem => self
-                .selected_extension_pane_item()
-                .and_then(|ext_ref| ext_ref.item.detail.clone().or_else(|| ext_ref.pane.summary.clone())),
+            PreviewSource::ExtensionItem => {
+                self.selected_extension_pane_item().and_then(|ext_ref| {
+                    ext_ref
+                        .item
+                        .detail
+                        .clone()
+                        .or_else(|| ext_ref.pane.summary.clone())
+                })
+            }
             PreviewSource::StandaloneExtensionItem(word) => {
                 let pane = self.standalone_extension_pane(word)?;
                 self.selected_standalone_ext_item(word)
@@ -1567,8 +1571,8 @@ impl Model {
     /// Adjust the active view's `left_ratio` percentage (clamped to `20..=80`).
     pub fn adjust_left_ratio(&mut self, delta: i16) {
         let current = self.active_view().left_ratio;
-        let next = (current as i16 + delta).clamp(MIN_LEFT_RATIO as i16, MAX_LEFT_RATIO as i16)
-            as u16;
+        let next =
+            (current as i16 + delta).clamp(MIN_LEFT_RATIO as i16, MAX_LEFT_RATIO as i16) as u16;
         if next == current {
             return;
         }

@@ -26,8 +26,8 @@ fn gate() -> &'static JobServerGate {
         let limit = std::thread::available_parallelism()
             .map(|n| n.get())
             .unwrap_or(4);
-        let client = Client::new(limit.saturating_sub(1))
-            .expect("failed to initialize fallback jobserver");
+        let client =
+            Client::new(limit.saturating_sub(1)).expect("failed to initialize fallback jobserver");
         JobServerGate::new(client)
     })
 }
@@ -297,11 +297,7 @@ where
 }
 
 /// Run a program with arguments and a timeout, returning `Some(stdout)` if it exits 0 within `timeout`.
-pub fn run_with_timeout<I, S>(
-    program: &Path,
-    args: I,
-    timeout: Duration,
-) -> Option<String>
+pub fn run_with_timeout<I, S>(program: &Path, args: I, timeout: Duration) -> Option<String>
 where
     I: IntoIterator<Item = S>,
     S: AsRef<OsStr>,

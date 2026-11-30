@@ -4,8 +4,8 @@ version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
 license.workspace      = true
-description       = "Protocol definitions and helpers for sisho-board extension panes (--sisho-board-pane)."
-publish           = false
+description            = "Protocol definitions and helpers for sisho-board extension panes (--sisho-board-pane)."
+publish                = false
 
 [dependencies]
 serde      = { workspace = true }

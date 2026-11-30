@@ -211,7 +211,12 @@ mod tests {
     #[test]
     fn sisho_editor_extension_word_requires_allowed_trust() {
         let file = Path::new("docs/intro.tmt");
-        let untrusted = [ExtensionItem::new("desk", PathBuf::from("/bin/sisho-desk"), true, None)];
+        let untrusted = [ExtensionItem::new(
+            "desk",
+            PathBuf::from("/bin/sisho-desk"),
+            true,
+            None,
+        )];
         let lookup = mock_lookup(&[]);
 
         // Untrusted desk must fall back to nano, NEVER execute /bin/sisho-desk

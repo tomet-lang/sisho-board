@@ -413,10 +413,8 @@ mod tests {
 
     #[test]
     fn load_and_save_board_config_roundtrip() {
-        let temp_dir = std::env::temp_dir().join(format!(
-            "sisho-board-config-test-{}",
-            unique_test_suffix()
-        ));
+        let temp_dir =
+            std::env::temp_dir().join(format!("sisho-board-config-test-{}", unique_test_suffix()));
         let _ = fs::remove_dir_all(&temp_dir);
         let config_path = temp_dir.join("sisho").join("board").join("board.json");
 
@@ -461,10 +459,8 @@ mod tests {
 
     #[test]
     fn load_normalizes_empty_views_out_of_bounds_values_and_duplicates() {
-        let temp_dir = std::env::temp_dir().join(format!(
-            "sisho-board-config-norm-{}",
-            unique_test_suffix()
-        ));
+        let temp_dir =
+            std::env::temp_dir().join(format!("sisho-board-config-norm-{}", unique_test_suffix()));
         let _ = fs::remove_dir_all(&temp_dir);
         fs::create_dir_all(&temp_dir).unwrap();
         let config_path = temp_dir.join("board.json");
@@ -513,10 +509,7 @@ mod tests {
         assert_eq!(loaded.active_view, 1);
         assert_eq!(loaded.views[0].name, "View");
         assert_eq!(loaded.views[0].left_ratio, 20);
-        assert_eq!(
-            loaded.views[0].left,
-            vec![PaneSlot::new(PaneId::Checks, 1)]
-        );
+        assert_eq!(loaded.views[0].left, vec![PaneSlot::new(PaneId::Checks, 1)]);
         assert_eq!(
             loaded.views[0].right,
             vec![PaneSlot::new(PaneId::OutputPreview, 100)]

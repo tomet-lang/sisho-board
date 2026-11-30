@@ -9,12 +9,14 @@ use sisho_board_run::{Outcome, Status};
 use sisho_board_sdk::{BoardGauge, BoardItem, BoardPane, BoardStatus};
 use sisho_sdk::{Capabilities, ExtensionInfo};
 
-use sisho_board_config::{BoardConfig, BoardView, PaneId, PaneSlot};
-use crate::layout_editor::{EditorColumn, EditorConfirm, LayoutEditorState, MAX_LAYOUT_UNDO_HISTORY};
+use crate::layout_editor::{
+    EditorColumn, EditorConfirm, LayoutEditorState, MAX_LAYOUT_UNDO_HISTORY,
+};
 use crate::model::{
     ExtensionItem, FocusedPane, Model, PendingTrustPrompt, PreviewSource, StepSlot, WorkerMessage,
 };
 use crate::trust::TrustState;
+use sisho_board_config::{BoardConfig, BoardView, PaneId, PaneSlot};
 
 fn sample_pillar(key: &str, name: &str, percent: u8, detail: &str) -> PillarMetric {
     PillarMetric {
@@ -50,12 +52,7 @@ fn sample_health_report() -> HealthReport {
             90,
             "Documents missing ::kind(...):\n  - tmtroot/draft.tmt",
         ),
-        link_health: sample_pillar(
-            "link_health",
-            "Link Health",
-            100,
-            "No broken links found.",
-        ),
+        link_health: sample_pillar("link_health", "Link Health", 100, "No broken links found."),
         governance: sample_pillar(
             "governance",
             "Writ & Catasto Governance",
@@ -332,7 +329,10 @@ fn untrusted_and_denied_extensions_are_never_executed_until_confirmed_allowed() 
             std::thread::sleep(Duration::from_millis(20));
         }
 
-        assert!(marker.exists(), "Allowed extension should have been queried");
+        assert!(
+            marker.exists(),
+            "Allowed extension should have been queried"
+        );
         assert!(model.extensions[0].info.is_some());
         assert!(model.extensions[0].board_pane.is_some());
         assert!(model.has_extension_panes());
@@ -363,16 +363,16 @@ fn untrusted_and_denied_extensions_are_never_executed_until_confirmed_allowed() 
         model.query_allowed_extensions();
         std::thread::sleep(Duration::from_millis(50));
         model.poll_background();
-        assert!(
-            !marker.exists(),
-            "Denied extension must never be executed"
-        );
+        assert!(!marker.exists(), "Denied extension must never be executed");
 
         // 5. Confirm Untrusted (u): invokes `sisho --untrust <canonical_path>`, transitions to Untrusted
         model.request_trust_prompt();
         model.apply_pending_trust(TrustState::Untrusted);
         assert_eq!(model.extensions[0].trust, TrustState::Untrusted);
-        assert!(!marker.exists(), "Untrusted extension must never be executed");
+        assert!(
+            !marker.exists(),
+            "Untrusted extension must never be executed"
+        );
 
         let sisho_calls = fs::read_to_string(&sisho_log).unwrap();
         let call_lines: Vec<&str> = sisho_calls.lines().collect();
@@ -406,8 +406,7 @@ fn board_config_hidden_extension_panes_hides_pane_without_affecting_trust() {
 }
 
 fn make_info(word: &str, about: &str, tui: bool) -> ExtensionInfo {
-    ExtensionInfo::new(word, "0.1.0", about)
-        .with_capabilities(Capabilities::new().with_tui(tui))
+    ExtensionInfo::new(word, "0.1.0", about).with_capabilities(Capabilities::new().with_tui(tui))
 }
 
 #[test]
@@ -418,12 +417,17 @@ fn launcher_items_filters_by_active_word_trust_and_tui_capability() {
     board_ext.trust = TrustState::Allowed;
     board_ext.info = Some(make_info("board", "Board itself", true));
 
-    let mut inactive_tui =
-        ExtensionItem::new("shadowed", PathBuf::from("/alt/sisho-shadowed"), false, None);
+    let mut inactive_tui = ExtensionItem::new(
+        "shadowed",
+        PathBuf::from("/alt/sisho-shadowed"),
+        false,
+        None,
+    );
     inactive_tui.trust = TrustState::Allowed;
     inactive_tui.info = Some(make_info("shadowed", "Shadowed TUI", true));
 
-    let mut denied_ext = ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
+    let mut denied_ext =
+        ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
     denied_ext.trust = TrustState::Denied;
 
     let mut allowed_cli_only =
@@ -541,14 +545,16 @@ fn launcher_trust_prompt_and_queried_updates_keep_selection_valid() {
         let mut model = create_test_model();
         model.sisho_program = mock_sisho;
 
-        let mut denied = ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
+        let mut denied =
+            ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
         denied.trust = TrustState::Denied;
 
         let mut desk = ExtensionItem::new("desk", PathBuf::from("/bin/sisho-desk"), true, None);
         desk.trust = TrustState::Allowed;
         desk.info = Some(make_info("desk", "Desk", true));
 
-        let history = ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+        let history =
+            ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
 
         // index 0 is filtered out; launcher has [(1, desk), (2, history)]
         model.extensions = vec![denied, desk, history];
@@ -646,7 +652,8 @@ fn view_switching_cycles_visible_panes_snaps_focus_and_persists() {
 #[test]
 fn standalone_extension_pane_focus_selection_and_preview() {
     let mut model = create_test_model();
-    let mut history = ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    let mut history =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
     history.trust = TrustState::Allowed;
     history.board_pane = Some(
         BoardPane::new("History")
@@ -669,7 +676,10 @@ fn standalone_extension_pane_focus_selection_and_preview() {
         model.preview_source,
         PreviewSource::StandaloneExtensionItem("history".to_string())
     );
-    assert_eq!(model.selected_preview_text().as_deref(), Some("Today detail"));
+    assert_eq!(
+        model.selected_preview_text().as_deref(),
+        Some("Today detail")
+    );
 
     model.move_selection_down();
     assert_eq!(model.selected_standalone_ext_item_index("history"), 1);
@@ -694,7 +704,8 @@ fn layout_editor_pane_editing_undo_and_persistence() {
     let mut model = create_test_model();
     model.board_config_path = Some(config_path.clone());
 
-    let mut history = ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    let mut history =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
     history.trust = TrustState::Allowed;
     history.board_pane = Some(BoardPane::new("History"));
 
@@ -743,7 +754,10 @@ fn layout_editor_pane_editing_undo_and_persistence() {
     // Move Extensions from Left to Right
     model.move_pane_between_columns();
     assert_eq!(model.active_view().left.len(), 1);
-    assert_eq!(model.active_view().right.last().unwrap().pane, PaneId::Extensions);
+    assert_eq!(
+        model.active_view().right.last().unwrap().pane,
+        PaneId::Extensions
+    );
 
     // Remove BrokenLinks (Left[0]) -> moves to Available
     model.remove_selected_pane();
@@ -836,13 +850,17 @@ fn layout_editor_view_crud_confirmations_and_undo_cap() {
     for _ in 0..30 {
         model.add_view();
     }
-    assert_eq!(model.layout_editor.undo_stack.len(), MAX_LAYOUT_UNDO_HISTORY);
+    assert_eq!(
+        model.layout_editor.undo_stack.len(),
+        MAX_LAYOUT_UNDO_HISTORY
+    );
 }
 
 #[test]
 fn layout_editor_grab_and_drop_workflow_and_undo() {
     let mut model = create_test_model();
-    let mut history = ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
+    let mut history =
+        ExtensionItem::new("history", PathBuf::from("/bin/sisho-history"), true, None);
     history.trust = TrustState::Allowed;
     history.board_pane = Some(BoardPane::new("History"));
     model.extensions.push(history);
@@ -911,7 +929,11 @@ fn layout_editor_grab_and_drop_workflow_and_undo() {
     // Undo restores previous state and clears grabbed
     model.undo_layout_edit();
     assert!(!model.layout_editor.grabbed);
-    assert!(!model.active_view().contains(&PaneId::Extension("history".to_string())));
+    assert!(
+        !model
+            .active_view()
+            .contains(&PaneId::Extension("history".to_string()))
+    );
 
     // Grab and cancel_grab drops without undoing
     model.layout_editor.column = EditorColumn::Left;
@@ -1017,12 +1039,17 @@ fn switch_manifest_includes_only_tui_launchable_allowed_extensions() {
     board_ext.trust = TrustState::Allowed;
     board_ext.info = Some(make_info("board", "Board itself", true));
 
-    let mut inactive_tui =
-        ExtensionItem::new("shadowed", PathBuf::from("/alt/sisho-shadowed"), false, None);
+    let mut inactive_tui = ExtensionItem::new(
+        "shadowed",
+        PathBuf::from("/alt/sisho-shadowed"),
+        false,
+        None,
+    );
     inactive_tui.trust = TrustState::Allowed;
     inactive_tui.info = Some(make_info("shadowed", "Shadowed TUI", true));
 
-    let mut denied_ext = ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
+    let mut denied_ext =
+        ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
     denied_ext.trust = TrustState::Denied;
     denied_ext.info = Some(make_info("denied", "Denied TUI", true));
 
@@ -1041,7 +1068,9 @@ fn switch_manifest_includes_only_tui_launchable_allowed_extensions() {
 
     let mut notes = ExtensionItem::new("notes", PathBuf::from("/bin/sisho-notes"), true, None);
     notes.trust = TrustState::Allowed;
-    notes.info = Some(ExtensionInfo::new("notes", "", "").with_capabilities(Capabilities::new().with_tui(true)));
+    notes.info = Some(
+        ExtensionInfo::new("notes", "", "").with_capabilities(Capabilities::new().with_tui(true)),
+    );
 
     model.extensions = vec![
         board_ext,
@@ -1080,12 +1109,17 @@ fn launchable_extension_respects_trust_and_capability_boundaries() {
     board_ext.trust = TrustState::Allowed;
     board_ext.info = Some(make_info("board", "Board itself", true));
 
-    let mut inactive_tui =
-        ExtensionItem::new("shadowed", PathBuf::from("/alt/sisho-shadowed"), false, None);
+    let mut inactive_tui = ExtensionItem::new(
+        "shadowed",
+        PathBuf::from("/alt/sisho-shadowed"),
+        false,
+        None,
+    );
     inactive_tui.trust = TrustState::Allowed;
     inactive_tui.info = Some(make_info("shadowed", "Shadowed TUI", true));
 
-    let mut denied_ext = ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
+    let mut denied_ext =
+        ExtensionItem::new("denied", PathBuf::from("/bin/sisho-denied"), true, None);
     denied_ext.trust = TrustState::Denied;
     denied_ext.info = Some(make_info("denied", "Denied TUI", true));
 
@@ -1124,7 +1158,9 @@ fn launchable_extension_respects_trust_and_capability_boundaries() {
     assert!(model.launchable_extension("legacy").is_none());
     assert!(model.launchable_extension("missing").is_none());
 
-    let resolved = model.launchable_extension("desk").expect("desk should be launchable");
+    let resolved = model
+        .launchable_extension("desk")
+        .expect("desk should be launchable");
     assert_eq!(resolved.word, "desk");
     assert_eq!(resolved.path, PathBuf::from("/bin/sisho-desk"));
 }

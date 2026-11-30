@@ -37,10 +37,8 @@ fn non_terminal_invocation_exits_1_with_message() {
 
 #[test]
 fn report_and_json_flags_run_non_interactively_and_exit_0() {
-    let temp_dir = std::env::temp_dir().join(format!(
-        "sisho-board-cli-report-{}",
-        std::process::id()
-    ));
+    let temp_dir =
+        std::env::temp_dir().join(format!("sisho-board-cli-report-{}", std::process::id()));
     let _ = fs::remove_dir_all(&temp_dir);
     fs::create_dir_all(temp_dir.join("tmtroot")).unwrap();
 
