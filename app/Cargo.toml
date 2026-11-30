@@ -16,6 +16,7 @@ sisho-board-health = { workspace = true }
 sisho-board-run    = { workspace = true }
 sisho-board-tui    = { workspace = true }
 sisho-sdk          = { workspace = true }
+sisho-style        = { workspace = true }
 #--- Crates.io ---
 anyhow     = { workspace = true }
 clap       = { workspace = true }

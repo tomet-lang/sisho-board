@@ -11,7 +11,8 @@ use sisho_sdk::{Capabilities, ExtensionInfo};
 #[command(
     name = "sisho-board",
     version,
-    about = "Interactive operating dashboard and board for the Tomet ecosystem"
+    about = "Interactive operating dashboard and board for the Tomet ecosystem",
+    styles = sisho_style::clap_styles()
 )]
 struct Cli {
     /// Disclose extension metadata for sisho.
