@@ -1,4 +1,4 @@
-<!-- Generated from tmtroot/readme.tmt. Edit that, then `tomet export .`. -->
+<!-- Generated from tmtroot/readme.tmt. Edit that, then `tomet-convert .`. -->
 
 # Sisho Board
 
@@ -24,15 +24,15 @@ sisho board --report [path]  # run non-interactive readiness report through sish
 
 Exit codes:
 
-- **`0`**: normal exit (e.g. quit with `q`, `--report`, `--json`, or `--sisho-extension-info`).
-- **`1`**: could not do what was asked (e.g. standard input is not a terminal in interactive mode, or error during operation).
-- **`2`**: usage error (invalid command-line arguments).
+- **\`0\`**: normal exit (e.g. quit with `q`, `--report`, `--json`, or `--sisho-extension-info`).
+- **\`1\`**: could not do what was asked (e.g. standard input is not a terminal in interactive mode, or error during operation).
+- **\`2\`**: usage error (invalid command-line arguments).
 
 ## Built-in Standard Cards & Vault Readiness (`%`)
 
 `sisho-board` provides four built-in standard cards on the Board:
-1. **Tools & Extensions**: Core tool versions (`tomet`, `twrit`, `catasto`) and installed `sisho-<word>` extensions with interactive trust management.
-2. **Integrity & Checks**: Real-time progress and outcomes of `tomet check`, `tomet format --check`, `tomet export --check`, `twrit check`, and `catasto check`.
+1. **Tools & Extensions**: Core tool versions (`tomet`, `tomet-convert`, `twrit`, `catasto`) and installed `sisho-<word>` extensions with interactive trust management.
+2. **Integrity & Checks**: Real-time progress and outcomes of `tomet check`, `tomet format --check`, `tomet-convert --check`, `twrit check`, and `catasto check`.
 3. **Vault Readiness & Health (`%`)**: Built-in six-pillar readiness card with an overall percentage gauge bar (`[█████████░]  92% Overall Readiness`) and per-pillar diagnostics in `Step Output Preview`:
 
 - **Tomet Coverage**: `.tmt` source documents and generated `.md` artifacts vs unmigrated hand-written `.md` files.

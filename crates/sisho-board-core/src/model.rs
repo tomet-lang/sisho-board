@@ -85,7 +85,7 @@ pub struct PendingTrustPrompt {
     pub current_trust: TrustState,
 }
 
-/// Status of a core ecosystem tool (`tomet`, `twrit`, `catasto`).
+/// Status of a core ecosystem tool (`tomet`, `tomet-convert`, `twrit`, `catasto`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ToolStatus {
     pub name: &'static str,

@@ -13,7 +13,7 @@ It runs standalone as `sisho-board [path]`, or through `sisho` as `sisho board [
 =[ Two-tier Design: Board & Counter ]
 
 1. **Board (Information Display)**:
-   - **Tools & Extensions (Built-in Standard Card)**: Displays versions and compatibility status of core tools (`tomet`, `twrit`, `catasto`), along with installed `sisho-<word>` extensions discovered on `PATH` and their trust status (`Untrusted`, `Allowed`, `Denied`).
+   - **Tools & Extensions (Built-in Standard Card)**: Displays versions and compatibility status of core tools (`tomet`, `tomet-convert`, `twrit`, `catasto`), along with installed `sisho-<word>` extensions discovered on `PATH` and their trust status (`Untrusted`, `Allowed`, `Denied`).
    - **Integrity & Checks (Built-in Standard Card)**: Displays status, exit code, and duration of each step in `check`, with an output preview pane showing stdout/stderr of the selected step.
    - **Vault Readiness & Health (Built-in Standard Card)**: Displays an overall readiness percentage gauge bar (`[█████████░]  92% Overall Readiness`) and six selectable readiness pillars whose actionable file lists and diagnostics appear in the preview pane when selected:
      1. **Tomet Coverage (`tomet_coverage`)**: `.tmt` source documents and generated `.md` artifacts (`CLAUDE.md`, `Generated from ` header, or `::export(path: ...)` targets) vs unmigrated hand-written `.md` files.

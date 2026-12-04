@@ -1,4 +1,4 @@
-//! Core ecosystem tools (`tomet`, `twrit`, `catasto`) and plans inspected by `sisho-board`.
+//! Core ecosystem tools (`tomet`, `tomet-convert`, `twrit`, `catasto`) and plans inspected by `sisho-board`.
 
 use std::fmt;
 use std::path::Path;
@@ -65,16 +65,19 @@ impl Verdict {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
     Tomet,
+    /// `tomet-convert`: the outputs a document declares with `::export`.
+    Convert,
     Twrit,
     Catasto,
 }
 
 impl Tool {
-    pub const ALL: [Tool; 3] = [Tool::Tomet, Tool::Twrit, Tool::Catasto];
+    pub const ALL: [Tool; 4] = [Tool::Tomet, Tool::Convert, Tool::Twrit, Tool::Catasto];
 
     pub fn name(self) -> &'static str {
         match self {
             Tool::Tomet => "tomet",
+            Tool::Convert => "tomet-convert",
             Tool::Twrit => "twrit",
             Tool::Catasto => "catasto",
         }
@@ -87,6 +90,7 @@ impl Tool {
     pub const fn min_version(self) -> Version {
         match self {
             Tool::Tomet => Version::new(0, 5, 0),
+            Tool::Convert => Version::new(0, 1, 0),
             Tool::Twrit => Version::new(0, 2, 0),
             Tool::Catasto => Version::new(0, 1, 0),
         }
@@ -114,8 +118,8 @@ pub fn check_steps(path: &Path) -> Vec<Step> {
         Step::new("tomet format --check", Tool::Tomet.name())
             .args(["format", "--check"])
             .arg(path),
-        Step::new("tomet export --check", Tool::Tomet.name())
-            .args(["export", "--check"])
+        Step::new("tomet-convert --check", Tool::Convert.name())
+            .arg("--check")
             .arg(path),
         Step::new("twrit check", Tool::Twrit.name())
             .arg("check")
@@ -132,9 +136,7 @@ pub fn fix_steps(path: &Path) -> Vec<Step> {
         Step::new("twrit check --fix", Tool::Twrit.name())
             .args(["check", "--fix"])
             .arg(path),
-        Step::new("tomet export", Tool::Tomet.name())
-            .arg("export")
-            .arg(path),
+        Step::new("tomet-convert", Tool::Convert.name()).arg(path),
         Step::new("tomet format -i", Tool::Tomet.name())
             .args(["format", "-i"])
             .arg(path),
