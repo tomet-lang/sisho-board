@@ -355,9 +355,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "jobserver-gate"
+name = "jobserver-pool"
 version = "0.1.0"
-source = "git+https://github.com/tomet-lang/jobserver-gate.git#d41e76767dc948cf89df3a1440968f8dd91c4ff8"
+source = "git+https://github.com/tomet-lang/jobserver-pool.git#8a30797dd8dc5986caffae40a46b98834b599e57"
 dependencies = [
  "jobserver",
 ]
@@ -506,6 +506,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "repo-dirs"
+version = "0.1.0"
+source = "git+https://github.com/tomet-lang/repo-dirs.git#69e2eab87f5b6c234aa2138f99a261c0c890c90f"
+
+[[package]]
 name = "rustix"
 version = "0.38.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -618,7 +623,7 @@ version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
- "jobserver",
+ "jobserver-pool",
  "serde_json",
  "sisho-board-health",
  "sisho-board-run",
@@ -662,7 +667,7 @@ dependencies = [
 name = "sisho-board-run"
 version = "0.1.1"
 dependencies = [
- "jobserver-gate",
+ "jobserver-pool",
 ]
 
 [[package]]
@@ -690,10 +695,10 @@ dependencies = [
 
 [[package]]
 name = "sisho-sdk"
-version = "0.1.0"
-source = "git+https://github.com/tomet-lang/sisho.git#bae32d9cd94bc45982fdd2144105ead29a314bda"
+version = "0.1.1"
+source = "git+https://github.com/tomet-lang/sisho.git#5b30cb9fc44018b0812a4811b1fb8ff9e22ee45a"
 dependencies = [
- "jobserver-gate",
+ "repo-dirs",
  "serde",
  "serde_json",
 ]

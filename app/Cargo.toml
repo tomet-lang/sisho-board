@@ -15,10 +15,11 @@ path = "src/main.rs"
 sisho-board-health = { workspace = true }
 sisho-board-run    = { workspace = true }
 sisho-board-tui    = { workspace = true }
+# ---
+jobserver-pool     = { workspace = true }
 sisho-sdk          = { workspace = true }
 sisho-style        = { workspace = true }
-#--- Crates.io ---
+# --- Crates.io ---
 anyhow     = { workspace = true }
 clap       = { workspace = true }
-jobserver  = { workspace = true }
 serde_json = { workspace = true }

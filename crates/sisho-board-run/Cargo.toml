@@ -8,4 +8,4 @@ description            = "Subprocess runner and parallel job execution for sisho
 publish                = false
 
 [dependencies]
-jobserver-gate = { workspace = true }
+jobserver-pool = { workspace = true }

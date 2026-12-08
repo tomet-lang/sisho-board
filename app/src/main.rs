@@ -49,7 +49,10 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    let _ = init_jobserver();
+    // SAFETY: before any other descriptor is opened or any other thread is started.
+    if let Err(err) = unsafe { jobserver_pool::init_from_env(None) } {
+        eprintln!("sisho-board: no jobserver could be set up, so checks run one at a time: {err}");
+    }
 
     if cli.report || cli.json {
         let links_report = sisho_board_health::links::check(&cli.path).ok();
@@ -84,22 +87,4 @@ fn main() -> ExitCode {
             ExitCode::from(1)
         }
     }
-}
-
-fn init_jobserver() -> std::io::Result<()> {
-    // SAFETY: `from_env_ext` reads and takes ownership of file descriptors specified in
-    // environment variables (such as `CARGO_MAKEFLAGS`). This function is called once,
-    // early in `main` before any other file descriptors are opened or threads are spawned.
-    let from_env = unsafe { jobserver::Client::from_env_ext(true) };
-    let client = match from_env.client {
-        Ok(client) => client,
-        Err(_) => {
-            let limit = std::thread::available_parallelism()
-                .map(|n| n.get())
-                .unwrap_or(4);
-            jobserver::Client::new(limit.saturating_sub(1))?
-        }
-    };
-    sisho_board_run::init_gate(client);
-    Ok(())
 }

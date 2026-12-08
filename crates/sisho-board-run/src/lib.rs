@@ -4,32 +4,11 @@ use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::OnceLock;
 use std::time::{Duration, Instant};
-
-use jobserver_gate::{Client, JobServerGate};
-
-static GATE: OnceLock<JobServerGate> = OnceLock::new();
-
-/// Initialize the process-wide jobserver gate.
-pub fn init_gate(client: Client) {
-    let _ = GATE.set(JobServerGate::new(client));
-}
 
 /// Return the OS process identifier of the current process.
 pub fn current_pid() -> u32 {
     std::process::id()
-}
-
-fn gate() -> &'static JobServerGate {
-    GATE.get_or_init(|| {
-        let limit = std::thread::available_parallelism()
-            .map(|n| n.get())
-            .unwrap_or(4);
-        let client =
-            Client::new(limit.saturating_sub(1)).expect("failed to initialize fallback jobserver");
-        JobServerGate::new(client)
-    })
 }
 
 /// A command ready to be run.
@@ -165,7 +144,7 @@ impl Step {
         if let Some(dir) = &self.current_dir {
             command.current_dir(dir);
         }
-        gate().configure(&mut command);
+        jobserver_pool::configure(&mut command);
         command
     }
 }
@@ -266,34 +245,18 @@ impl Outcome {
     }
 }
 
-/// Run `steps` in parallel and invoke `on_complete(index, outcome)` as each step finishes.
+/// Run `steps` in parallel within the jobserver budget (`jobserver_pool::map`) and invoke
+/// `on_complete(index, outcome)` as each step finishes.
 /// Returns the outcomes in their original plan order.
 pub fn run_parallel_streaming<F>(steps: Vec<Step>, on_complete: F) -> Vec<Outcome>
 where
     F: Fn(usize, Outcome) + Send + Sync,
 {
-    let gate = gate();
-    let on_complete = &on_complete;
-    let results: Vec<Outcome> = std::thread::scope(|scope| {
-        let handles: Vec<_> = steps
-            .into_iter()
-            .enumerate()
-            .map(|(index, step)| {
-                scope.spawn(move || {
-                    let _token = gate.acquire();
-                    let outcome = step.run();
-                    on_complete(index, outcome.clone());
-                    outcome
-                })
-            })
-            .collect();
-        handles
-            .into_iter()
-            .map(|handle| handle.join().expect("step thread panicked"))
-            .collect()
-    });
-    gate.reclaim_implicit_token();
-    results
+    jobserver_pool::map(steps.into_iter().enumerate(), |(index, step)| {
+        let outcome = step.run();
+        on_complete(index, outcome.clone());
+        outcome
+    })
 }
 
 /// Run a program with arguments and a timeout, returning `Some(stdout)` if it exits 0 within `timeout`.
@@ -334,7 +297,7 @@ where
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    gate().configure(&mut command);
+    jobserver_pool::configure(&mut command);
 
     let mut child = command.spawn().ok()?;
     let start = Instant::now();

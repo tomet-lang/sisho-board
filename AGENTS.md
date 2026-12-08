@@ -42,7 +42,7 @@ All Markdown files (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`) are generated b
 
 The rules that follow:
 
-- `sisho-board` depends on no internal `sisho` crate (only `sisho-sdk` for `--sisho-extension-info` and `jobserver-gate`). It communicates with `tomet`, `tomet-convert`, `twrit`, `catasto`, and allowed `sisho-<word>` extensions via process boundaries.
+- `sisho-board` depends on no internal `sisho` crate (of `sisho`'s crates it uses only `sisho-sdk`, for `--sisho-extension-info`, its directories and the tool-switcher handoff; it runs its checks within the jobserver budget with `jobserver-pool`). It communicates with `tomet`, `tomet-convert`, `twrit`, `catasto`, and allowed `sisho-<word>` extensions via process boundaries.
 - `sisho-board` never executes any discovered `sisho-<word>` extension unless its trust state in `~/.local/share/sisho/trust.json` (queried via `sisho --list --json`) is `Allowed`.
 - The workspace enforces a 4-layer dependency hierarchy (see [.writ.tmt](.writ.tmt)): Layer 0 (`sisho-board-config`, `sisho-board-sdk`, `sisho-board-run`), Layer 1 (`sisho-board-core`, `sisho-board-health`), Layer 2 (`sisho-board-tui`), Layer 3 (`app`). Only `sisho-board-run` may use `std::process`, and only `sisho-board-tui` may use `ratatui` or `crossterm`.
 
