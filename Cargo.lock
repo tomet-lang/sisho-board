@@ -614,7 +614,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-board"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -629,7 +629,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-board-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -637,7 +637,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-board-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -650,7 +650,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-board-health"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -660,14 +660,14 @@ dependencies = [
 
 [[package]]
 name = "sisho-board-run"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jobserver-gate",
 ]
 
 [[package]]
 name = "sisho-board-sdk"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -675,7 +675,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-board-tui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "crossterm",
